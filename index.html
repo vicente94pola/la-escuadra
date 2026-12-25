@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Escuadra: marcadores y dónde ver el fútbol</title>
+<meta name="description" content="Agenda de partidos, marcadores y dónde verlos de forma legal.">
+<!-- AdSense: pega aquí el script que te dé Google cuando tengas tu cuenta -->
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--mut:#5b6880;--line:#d8dfea;--brand:#1d3fbb;--live:#c81e3a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1526;--card:#172139;--ink:#eef2fb;--mut:#a5b1c9;--line:#2b3756;--brand:#8ea6ff;--live:#ff6b7f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.w{max-width:720px;margin:auto;padding:0 14px}
+header{border-bottom:4px solid var(--brand);background:var(--card)}
+h1{font-size:1.7rem;margin:0;padding-top:16px;font-style:italic;font-weight:900}
+header p{margin:0 0 14px;color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+h2{font-size:1rem;margin:22px 0 6px}
+details{background:var(--card);border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:54px 1fr 28px;gap:10px;padding:10px;cursor:pointer;align-items:center}
+.t{font-size:.85rem;color:var(--mut)}.live .t,.live b{color:var(--live)}
+b{text-align:right;white-space:pre-line}
+.tv{margin:0;padding:0 10px 12px 74px;color:var(--mut);font-size:.9rem}
+.ad{border:1px dashed var(--line);min-height:100px;display:grid;place-items:center;color:var(--mut);margin:18px 0;font-size:.85rem}
+a{color:var(--brand)}footer{margin:30px 0;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>La Escuadra</h1><p>Marcadores y dónde ver cada partido</p></div></header>
+<main class="w">
+<nav aria-label="Filtrar partidos">
+<button data-f="todos" aria-pressed="true">Todos</button>
+<button data-f="live" aria-pressed="false">En juego</button>
+<button data-f="fin" aria-pressed="false">Finalizados</button>
+<button data-f="prox" aria-pressed="false">Próximos</button>
+</nav>
+<p class="t" id="info">Cargando partidos…</p>
+<div class="ad">Espacio para anuncio</div>
+<div id="lista"></div>
+<div class="ad">Espacio para anuncio</div>
+<section id="privacidad">
+<h2>Política de privacidad</h2>
+<p>Responsable: [tu nombre y correo de contacto]. Esta web puede mostrar anuncios de Google AdSense. Google y sus socios usan cookies para mostrar anuncios según tus visitas a esta y otras webs. Puedes gestionar la publicidad personalizada en <a href="https://adssettings.google.com">la configuración de anuncios de Google</a>.</p>
+</section>
+<footer>La Escuadra no emite ni enlaza retransmisiones no autorizadas. Datos de football-data.org. <a href="#privacidad">Privacidad</a></footer>
+</main>
+<script>
+// Los partidos llegan de partidos.json, que se genera solo
+let P=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function pintar(f){
+ const l=document.getElementById('lista');l.textContent='';let liga='';
+ const v=P.filter(p=>f==='todos'||p.estado===f);
+ if(!v.length)l.textContent='No hay partidos en este apartado.';
+ v.forEach(p=>{
+  if(p.liga!==liga){liga=p.liga;const h=document.createElement('h2');h.textContent=liga;l.append(h)}
+  const d=document.createElement('details');d.className=p.estado;
+  d.innerHTML=`<summary><span class="t">${esc(p.hora)}</span><span>${esc(p.local)}<br>${esc(p.visit)}</span><b>${p.gl==null?'-\n-':p.gl+'\n'+p.gv}</b></summary><p class="tv">Dónde verlo: ${esc(p.tv)}</p>`;
+  l.append(d)});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));pintar(b.dataset.f)});
+fetch('partidos.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ P=d.partidos;document.getElementById('info').textContent='Actualizado el '+d.actualizado+'. Los marcadores pueden llevar retraso.';
+ pintar(document.querySelector('nav [aria-pressed=true]').dataset.f);
+}).catch(()=>{document.getElementById('info').textContent='No se han podido cargar los partidos. Recarga la página.'});
+</script>
+</body>
+</html>
